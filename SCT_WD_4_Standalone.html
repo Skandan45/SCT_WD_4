@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SkillCraft Technology Task 04: Interactive To-Do Web Application with Date & Time Scheduling, Priority Management, Search, Filters, and Local Storage.">
+    <title>TaskCraft Studio | Task 04 (SCT_WD_4 Standalone)</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+:root {
+    --bg-primary: #12111c;
+    --bg-secondary: #1a1829;
+    --bg-card: rgba(26, 24, 41, 0.85);
+    --text-primary: #ffffff;
+    --text-secondary: #a5a2b8;
+    --text-muted: #6e6b85;
+    --accent-red: #ff3366;
+    --accent-purple: #9d4edf;
+    --accent-cyan: #00f2fe;
+    --accent-emerald: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-rose: #f43f5e;
+    --gradient-primary: linear-gradient(135deg, #ff3366 0%, #9d4edf 50%, #00f2fe 100%);
+    --border-subtle: rgba(255, 255, 255, 0.1);
+    --border-red: rgba(255, 51, 102, 0.6);
+    --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.6);
+    --font-main: 'Plus Jakarta Sans', sans-serif;
+    --font-heading: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --radius-md: 14px;
+    --radius-lg: 24px;
+    --radius-full: 9999px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; background-color: var(--bg-primary); color: var(--text-primary); font-family: var(--font-main); overflow-x: hidden; }
+body { line-height: 1.6; background-color: var(--bg-primary); color: var(--text-primary); min-height: 100vh; display: flex; flex-direction: column; }
+.container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 1.5rem; }
+
+.app-header { padding: 1.25rem 0; background: rgba(18, 17, 28, 0.8); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-subtle); }
+.header-container { display: flex; align-items: center; justify-content: space-between; }
+.brand-logo { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700; }
+.logo-icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: var(--gradient-primary); border-radius: var(--radius-md); color: #ffffff; box-shadow: 0 0 15px rgba(0, 242, 254, 0.3); }
+.logo-accent { color: var(--accent-cyan); }
+.internship-tag { font-family: var(--font-heading); font-size: 0.8125rem; font-weight: 700; color: var(--accent-cyan); padding: 0.35rem 0.85rem; background: rgba(0, 242, 254, 0.1); border: 1px solid var(--border-red); border-radius: var(--radius-full); }
+
+.main-content { flex-grow: 1; padding: 2.5rem 0; }
+.app-grid { display: grid; grid-template-columns: 360px 1fr; gap: 2rem; align-items: start; }
+@media (max-width: 990px) { .app-grid { grid-template-columns: 1fr; } }
+
+.card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-md); backdrop-filter: blur(16px); }
+.form-header { margin-bottom: 1.5rem; }
+.form-header h3 { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; }
+.form-header p { font-size: 0.85rem; color: var(--text-secondary); }
+
+.form-group { margin-bottom: 1.25rem; }
+.form-row { display: flex; gap: 1rem; }
+.flex-1 { flex: 1; }
+label { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.4rem; }
+.form-input { width: 100%; padding: 0.75rem 1rem; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); color: #ffffff; font-family: var(--font-main); font-size: 0.9375rem; outline: none; }
+.form-input:focus { border-color: var(--accent-cyan); }
+
+.stats-card { margin-top: 1.5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; padding: 1.25rem; }
+.stat-box { display: flex; flex-direction: column; align-items: center; }
+.stat-num { font-family: var(--font-heading); font-size: 1.5rem; font-weight: 800; }
+.stat-lbl { font-size: 0.72rem; color: var(--text-muted); }
+.text-emerald { color: var(--accent-emerald); } .text-rose { color: var(--accent-rose); }
+.backup-actions { margin-top: 1rem; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-family: var(--font-main); font-size: 0.9375rem; font-weight: 600; padding: 0.75rem 1.4rem; border-radius: var(--radius-md); cursor: pointer; border: 1px solid transparent; transition: all 0.3s ease; user-select: none; }
+.btn-primary { background: var(--gradient-primary); color: #ffffff; box-shadow: 0 4px 15px rgba(255, 51, 102, 0.3); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0, 242, 254, 0.45); }
+.btn-secondary { background: rgba(255, 255, 255, 0.06); color: var(--text-primary); border-color: var(--border-subtle); }
+.btn-sm { padding: 0.45rem 0.85rem; font-size: 0.8125rem; }
+.btn-outline { background: transparent; color: var(--text-secondary); border-color: var(--border-subtle); }
+.w-full { width: 100% !important; }
+
+.toolbar-card { margin-bottom: 1.5rem; padding: 1.25rem 1.5rem; }
+.search-box { position: relative; margin-bottom: 1.25rem; }
+.search-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+.search-input { width: 100%; padding: 0.75rem 1rem 0.75rem 2.75rem; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); color: #ffffff; outline: none; }
+
+.filter-tabs { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.25rem; }
+.tab-btn { padding: 0.45rem 1rem; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle); border-radius: var(--radius-full); cursor: pointer; white-space: nowrap; }
+.tab-btn.active { color: #ffffff; background: rgba(0, 242, 254, 0.15); border-color: var(--accent-cyan); }
+
+.tasks-list { display: flex; flex-direction: column; gap: 1rem; }
+.task-item { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem 1.5rem; display: flex; align-items: flex-start; gap: 1.25rem; transition: all 0.3s ease; position: relative; }
+.task-item.is-completed { opacity: 0.65; background: rgba(18, 17, 28, 0.6); }
+.task-item.is-completed .task-title { text-decoration: line-through; color: var(--text-muted); }
+.task-item.is-overdue { border-color: var(--border-red); box-shadow: 0 0 15px rgba(255, 51, 102, 0.2); }
+
+.task-checkbox-wrapper { margin-top: 0.2rem; }
+.task-checkbox { width: 22px; height: 22px; accent-color: var(--accent-cyan); cursor: pointer; }
+.task-content { flex-grow: 1; }
+.task-header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; gap: 1rem; }
+.task-title { font-family: var(--font-heading); font-size: 1.1rem; font-weight: 700; color: #ffffff; }
+.task-tags { display: flex; gap: 0.5rem; }
+
+.tag-badge { font-size: 0.7rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: var(--radius-full); }
+.badge-work { background: rgba(0, 242, 254, 0.15); color: var(--accent-cyan); }
+.badge-personal { background: rgba(157, 78, 223, 0.15); color: var(--accent-purple); }
+.badge-study { background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); }
+.badge-urgent { background: rgba(255, 51, 102, 0.15); color: var(--accent-red); }
+
+.prio-high { color: var(--accent-rose); font-weight: 700; }
+.prio-medium { color: var(--accent-amber); font-weight: 700; }
+.prio-low { color: var(--accent-emerald); font-weight: 700; }
+
+.task-desc { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.75rem; }
+.task-footer-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); }
+.due-pill.overdue { color: var(--accent-red); font-weight: 700; }
+
+.task-actions { display: flex; gap: 0.5rem; }
+.action-icon-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 0.2rem 0.4rem; }
+.action-icon-btn:hover { color: #ffffff; }
+
+.empty-state { text-align: center; padding: 4rem 1rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); }
+.empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+.empty-state h4 { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; }
+.empty-state p { color: var(--text-muted); font-size: 0.9rem; }
+
+.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(12, 11, 18, 0.85); backdrop-filter: blur(12px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+.modal-overlay.hidden { display: none !important; }
+.modal-card { width: 100%; max-width: 520px; background: #181626; border-color: var(--border-red); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.modal-header h3 { font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700; }
+.modal-close { background: transparent; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; }
+.modal-actions { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem; }
+.app-footer { padding: 2rem 0; text-align: center; border-top: 1px solid var(--border-subtle); font-size: 0.875rem; color: var(--text-muted); }
+.app-footer a { color: var(--accent-cyan); }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="container header-container">
+            <div class="brand-logo">
+                <div class="logo-icon">✓</div>
+                <span class="logo-text">Task<span class="logo-accent">Craft</span></span>
+            </div>
+            <div class="header-badges">
+                <span class="internship-tag">SkillCraft Task 04 &bull; Final WD Milestone</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container app-grid">
+            <aside class="form-panel">
+                <div class="card form-card">
+                    <div class="form-header">
+                        <h3>Create New Task</h3>
+                        <p>Add a task with deadline, category & priority.</p>
+                    </div>
+
+                    <form id="taskForm" autocomplete="off">
+                        <div class="form-group">
+                            <label for="taskTitle">Task Title *</label>
+                            <input type="text" id="taskTitle" required placeholder="e.g. Complete Web Dev Task 04" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="taskDesc">Description (Optional)</label>
+                            <textarea id="taskDesc" rows="3" placeholder="Add detailed notes..." class="form-input"></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label for="taskCategory">Category</label>
+                                <select id="taskCategory" class="form-input">
+                                    <option value="Work">💼 Work</option>
+                                    <option value="Personal">🏠 Personal</option>
+                                    <option value="Study">📚 Study</option>
+                                    <option value="Urgent">🔥 Urgent</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group flex-1">
+                                <label for="taskPriority">Priority</label>
+                                <select id="taskPriority" class="form-input">
+                                    <option value="Low">🟢 Low</option>
+                                    <option value="Medium" selected>🟡 Medium</option>
+                                    <option value="High">🔴 High</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="taskDueDate">Due Date & Time *</label>
+                            <input type="datetime-local" id="taskDueDate" required class="form-input">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-full" id="addBtn">
+                            <span>+ Add Task</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card stats-card">
+                    <div class="stat-box">
+                        <span class="stat-num" id="totalTasksCount">0</span>
+                        <span class="stat-lbl">Total Tasks</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-num text-emerald" id="completedTasksCount">0</span>
+                        <span class="stat-lbl">Completed</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-num text-rose" id="overdueTasksCount">0</span>
+                        <span class="stat-lbl">Overdue</span>
+                    </div>
+                </div>
+
+                <div class="backup-actions">
+                    <button class="btn btn-sm btn-outline w-full" id="exportDataBtn">Export Tasks (JSON)</button>
+                </div>
+            </aside>
+
+            <section class="tasks-panel">
+                <div class="card toolbar-card">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Search tasks..." class="search-input">
+                    </div>
+
+                    <div class="filter-tabs">
+                        <button class="tab-btn active" data-filter="all">All</button>
+                        <button class="tab-btn" data-filter="active">Active</button>
+                        <button class="tab-btn" data-filter="completed">Completed</button>
+                        <button class="tab-btn" data-filter="overdue">Overdue 🚨</button>
+                        <button class="tab-btn" data-filter="high">High Priority 🔴</button>
+                    </div>
+                </div>
+
+                <div class="tasks-list" id="tasksList">
+                    <div class="empty-state" id="emptyState">
+                        <div class="empty-icon">📝</div>
+                        <h4>No tasks found!</h4>
+                        <p>Create your first task using the form on the left.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div class="modal-overlay hidden" id="editModal">
+        <div class="card modal-card">
+            <div class="modal-header">
+                <h3>Edit Task</h3>
+                <button class="modal-close" id="closeModalBtn">&times;</button>
+            </div>
+
+            <form id="editTaskForm">
+                <input type="hidden" id="editTaskId">
+                
+                <div class="form-group">
+                    <label for="editTitle">Task Title *</label>
+                    <input type="text" id="editTitle" required class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <label for="editDesc">Description</label>
+                    <textarea id="editDesc" rows="3" class="form-input"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="editCategory">Category</label>
+                        <select id="editCategory" class="form-input">
+                            <option value="Work">💼 Work</option>
+                            <option value="Personal">🏠 Personal</option>
+                            <option value="Study">📚 Study</option>
+                            <option value="Urgent">🔥 Urgent</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group flex-1">
+                        <label for="editPriority">Priority</label>
+                        <select id="editPriority" class="form-input">
+                            <option value="Low">🟢 Low</option>
+                            <option value="Medium">🟡 Medium</option>
+                            <option value="High">🔴 High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editDueDate">Due Date & Time *</label>
+                    <input type="datetime-local" id="editDueDate" required class="form-input">
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelEditBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <div class="container">
+            <p>&copy; 2026 SkillCraft Technology Internship (Task 04 - SCT_WD_4).</p>
+        </div>
+    </footer>
+
+    <script>
+document.addEventListener('DOMContentLoaded', () => {
+    const STORAGE_KEY = 'SCT_WD_4_TASKS_DATA';
+    const sampleTasks = [
+        { id: 'task_1', title: 'Complete SkillCraft Task 04 To-Do Web App', desc: 'Build feature-complete task manager with due dates, priority badges, and search.', category: 'Work', priority: 'High', dueDate: new Date(Date.now() + 86400000).toISOString().slice(0, 16), completed: false, createdAt: Date.now() },
+        { id: 'task_2', title: 'Record Task 04 Screen Video for LinkedIn', desc: 'Demonstrate task creation, inline editing, and date picker scheduling.', category: 'Urgent', priority: 'High', dueDate: new Date(Date.now() + 172800000).toISOString().slice(0, 16), completed: false, createdAt: Date.now() - 3600000 },
+        { id: 'task_3', title: 'Review HTML5 & CSS3 Flexbox/Grid Docs', desc: 'Brush up on CSS custom properties and responsive grid systems.', category: 'Study', priority: 'Medium', dueDate: new Date(Date.now() - 36000000).toISOString().slice(0, 16), completed: true, createdAt: Date.now() - 86400000 }
+    ];
+
+    let tasks = loadTasks();
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    function loadTasks() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) { try { return JSON.parse(saved); } catch (e) { return sampleTasks; } }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleTasks));
+        return sampleTasks;
+    }
+
+    function saveTasks() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        render();
+    }
+
+    const taskForm = document.getElementById('taskForm');
+    const taskTitle = document.getElementById('taskTitle');
+    const taskDesc = document.getElementById('taskDesc');
+    const taskCategory = document.getElementById('taskCategory');
+    const taskPriority = document.getElementById('taskPriority');
+    const taskDueDate = document.getElementById('taskDueDate');
+
+    const tasksList = document.getElementById('tasksList');
+    const emptyState = document.getElementById('emptyState');
+    const searchInput = document.getElementById('searchInput');
+    const filterTabs = document.querySelectorAll('.tab-btn');
+
+    const totalTasksCount = document.getElementById('totalTasksCount');
+    const completedTasksCount = document.getElementById('completedTasksCount');
+    const overdueTasksCount = document.getElementById('overdueTasksCount');
+    const exportDataBtn = document.getElementById('exportDataBtn');
+
+    const editModal = document.getElementById('editModal');
+    const editTaskForm = document.getElementById('editTaskForm');
+    const editTaskId = document.getElementById('editTaskId');
+    const editTitle = document.getElementById('editTitle');
+    const editDesc = document.getElementById('editDesc');
+    const editCategory = document.getElementById('editCategory');
+    const editPriority = document.getElementById('editPriority');
+    const editDueDate = document.getElementById('editDueDate');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+
+    taskDueDate.value = new Date(Date.now() + 86400000).toISOString().slice(0, 16);
+
+    taskForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = taskTitle.value.trim();
+        if (!title) return;
+        tasks.unshift({ id: 'task_' + Date.now(), title, desc: taskDesc.value.trim(), category: taskCategory.value, priority: taskPriority.value, dueDate: taskDueDate.value, completed: false, createdAt: Date.now() });
+        saveTasks();
+        taskTitle.value = ''; taskDesc.value = '';
+    });
+
+    const toggleTaskComplete = (id) => { tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t); saveTasks(); };
+    const deleteTask = (id) => { tasks = tasks.filter(t => t.id !== id); saveTasks(); };
+
+    const openEditModal = (id) => {
+        const task = tasks.find(t => t.id === id);
+        if (!task) return;
+        editTaskId.value = task.id; editTitle.value = task.title; editDesc.value = task.desc || '';
+        editCategory.value = task.category; editPriority.value = task.priority; editDueDate.value = task.dueDate;
+        editModal.classList.remove('hidden');
+    };
+
+    const closeEditModal = () => editModal.classList.add('hidden');
+
+    editTaskForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = editTaskId.value;
+        tasks = tasks.map(t => t.id === id ? { ...t, title: editTitle.value.trim(), desc: editDesc.value.trim(), category: editCategory.value, priority: editPriority.value, dueDate: editDueDate.value } : t);
+        saveTasks(); closeEditModal();
+    });
+
+    closeModalBtn.addEventListener('click', closeEditModal);
+    cancelEditBtn.addEventListener('click', closeEditModal);
+
+    searchInput.addEventListener('input', (e) => { searchQuery = e.target.value.toLowerCase(); render(); });
+    filterTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            filterTabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            currentFilter = tab.getAttribute('data-filter');
+            render();
+        });
+    });
+
+    const getTaskDueStatus = (task) => {
+        if (task.completed) return { text: '✅ Completed', isOverdue: false };
+        if (!task.dueDate) return { text: 'No due date', isOverdue: false };
+        const diffMs = new Date(task.dueDate).getTime() - Date.now();
+        if (diffMs < 0) return { text: `🚨 Overdue (${Math.abs(Math.floor(diffMs / 3600000))}h ago)`, isOverdue: true };
+        const hoursLeft = Math.floor(diffMs / 3600000);
+        return hoursLeft < 24 ? { text: `⏳ Due in ${hoursLeft}h`, isOverdue: false } : { text: `📅 Due in ${Math.floor(hoursLeft / 24)} days`, isOverdue: false };
+    };
+
+    exportDataBtn.addEventListener('click', () => {
+        const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(tasks, null, 2));
+        const link = document.createElement('a');
+        link.setAttribute('href', dataStr); link.setAttribute('download', `SCT_WD_4_Tasks_Backup_${Date.now()}.json`);
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    });
+
+    function render() {
+        totalTasksCount.textContent = tasks.length;
+        completedTasksCount.textContent = tasks.filter(t => t.completed).length;
+        overdueTasksCount.textContent = tasks.filter(t => !t.completed && getTaskDueStatus(t).isOverdue).length;
+
+        let filtered = tasks.filter(t => {
+            const matchesSearch = t.title.toLowerCase().includes(searchQuery) || (t.desc && t.desc.toLowerCase().includes(searchQuery));
+            if (!matchesSearch) return false;
+            if (currentFilter === 'active') return !t.completed;
+            if (currentFilter === 'completed') return t.completed;
+            if (currentFilter === 'overdue') return !t.completed && getTaskDueStatus(t).isOverdue;
+            if (currentFilter === 'high') return t.priority === 'High';
+            return true;
+        });
+
+        tasksList.innerHTML = '';
+        if (filtered.length === 0) { emptyState.classList.remove('hidden'); tasksList.appendChild(emptyState); return; }
+        else { emptyState.classList.add('hidden'); }
+
+        filtered.forEach(task => {
+            const status = getTaskDueStatus(task);
+            const item = document.createElement('div');
+            item.className = `task-item ${task.completed ? 'is-completed' : ''} ${status.isOverdue ? 'is-overdue' : ''}`;
+            item.innerHTML = `
+                <div class="task-checkbox-wrapper"><input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''}></div>
+                <div class="task-content">
+                    <div class="task-header-row">
+                        <h4 class="task-title">${task.title}</h4>
+                        <div class="task-tags">
+                            <span class="tag-badge badge-${task.category.toLowerCase()}">${task.category}</span>
+                            <span class="tag-badge prio-${task.priority.toLowerCase()}">${task.priority} Prio</span>
+                        </div>
+                    </div>
+                    ${task.desc ? `<p class="task-desc">${task.desc}</p>` : ''}
+                    <div class="task-footer-row">
+                        <span class="due-pill ${status.isOverdue ? 'overdue' : ''}">${status.text}</span>
+                        <div class="task-actions">
+                            <button class="action-icon-btn action-edit">✏️</button>
+                            <button class="action-icon-btn action-delete">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            item.querySelector('.task-checkbox').addEventListener('change', () => toggleTaskComplete(task.id));
+            item.querySelector('.action-edit').addEventListener('click', () => openEditModal(task.id));
+            item.querySelector('.action-delete').addEventListener('click', () => deleteTask(task.id));
+            tasksList.appendChild(item);
+        });
+    }
+
+    render();
+});
+    </script>
+</body>
+</html>
